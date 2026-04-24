@@ -1,12 +1,10 @@
-const fetch = require('node-fetch');
-
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 
-exports.handler = async (event, context) => {
+exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return {
       statusCode: 204,
@@ -35,7 +33,6 @@ exports.handler = async (event, context) => {
   try {
     const body = JSON.parse(event.body);
 
-    // 1. Vecais formāts - messages masīvs
     if (body.messages && Array.isArray(body.messages)) {
       const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
         method: 'POST',
@@ -61,7 +58,6 @@ exports.handler = async (event, context) => {
       };
     }
 
-    // 2. Jaunais formāts - type + prompt
     const { prompt, currentCode, type } = body;
     if (!prompt) {
       return {
@@ -78,7 +74,6 @@ exports.handler = async (event, context) => {
       systemPrompt = `Tu esi eksperts Latvijas ekonomiskās simulācijas modeļu uzlabošanā. Tavs uzdevums ir ģenerēt precīzas koda izmaiņas JavaScript funkcijai runForecast. Atbildi TIKAI ar strukturētu JSON objektu šādā formātā: { "explanation": "īss skaidrojums par veiktajām izmaiņām", "changes": [ { "find": "rinda vai koda bloks, ko aizstāt", "replace": "jaunais koda bloks" } ] } Svarīgi: "find" laukam ir precīzi jāsakrīt ar tekstu oriģinālajā kodā.`;
       userPrompt = `Pašreizējais kods:\n\`\`\`javascript\n${currentCode}\n\`\`\`\n\nUzdevums: ${prompt}\n\nAtbildi ar JSON.`;
     } else {
-      // Likumprojekta analīze
       systemPrompt = "Tu esi politikas analītiķis. Analizē lietotāja ievadīto likumprojektu un ieteic izmaiņas simulācijas parametriem (morale, ikp, enu, h, edu, def, pvn, iin).";
       userPrompt = `Likumprojekts: ${prompt}\n\nAtbildi īsi, norādot ietekmi uz parametriem.`;
     }
